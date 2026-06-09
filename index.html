@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <title>Сургалтын албаны туслах | СОНГИХАЙРХАН ДҮҮРГИЙН ЦАГДААГИЙН ГАЗАР</title>
+  <link rel="icon" href="images/police.png copy.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background-color: #f7f9fb; }
+    .container { max-width: 700px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .header { text-align: center; margin-bottom: 20px; }
+    .logo { height: 60px; }
+    #chatbox { border: 1px solid #ccc; border-radius: 10px; padding: 10px; height: 300px; overflow-y: scroll; margin-bottom: 10px; background-color: #fff; }
+    .message { margin: 5px 0; }
+    .bot { color: #000000; }
+    .user { text-align: right; color: #94afeb; }
+    #inputBox, #schoolSelect { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; margin-top: 10px; }
+  </style>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-analytics-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="police.png"alt="ШУТИС Лого" class="logo">
+      <h1>СОНГИНОХАЙРХАН ДҮҮРГИЙН ЦАГДААГИЙН ГАЗАР</h1>
+    </div>
+
+    <label for="schoolSelect"><strong>Та өөрийн харъяа, хэлтсийг сонгоно уу:</strong></label>
+    <select id="schoolSelect" onchange="selectSchool()">
+      <option disabled selected>-- хэлтэс ээ, сонгоно уу--</option>
+      <option>Нэгдүгээр хэлтэс</option>
+      <option>Хоёрдугаар хэлтэс</option>
+      <option>Гуравдугаар хэлтэс</option>
+    </select>
+
+    <div id="chatbox">
+      <div class="message bot">Сайн байна уу! Та чатботоос асуулт асуухдаа зөвхөн кириллээр бичиж асууна уу, асуултаа бичээд return заавал дараарай.</div>
+    </div>
+
+    <input id="inputBox" type="text" placeholder="Асуултаа бичнэ үү..." onkeydown="if(event.key==='Enter') sendMessage()" />
+  </div>
+
+  <!-- Firebase init -->
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCu4W91DXKZMXCQWMkoxUfQmeGmN2qY89Q",
+      authDomain: "my-must-help.firebaseapp.com",
+      projectId: "my-must-help",
+      storageBucket: "my-must-help.appspot.com",
+      messagingSenderId: "615604955264",
+      appId: "1:615604955264:web:60fe30add245d28f411e65",
+      measurementId: "G-YN3DV4QRLV",
+      databaseURL: "https://my-must-help-default-rtdb.asia-southeast1.firebasedatabase.app"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const analytics = firebase.analytics();
+    const database = firebase.database();
+  </script>
+
+  <!-- Chatbot logic -->
+  <script>
+    const chatbox = document.getElementById('chatbox');
+    const inputBox = document.getElementById('inputBox');
+    let selectedSchool = "";
+
+    function selectSchool() {
+      const select = document.getElementById('schoolSelect');
+      selectedSchool = select.value;
+      chatbox.innerHTML += `<div class="message bot">Та <strong>${selectedSchool}</strong>-ийг сонголоо. Одоо асуултаа бичнэ үү.</div>`;
+      chatbox.scrollTop = chatbox.scrollHeight;
+    }
+
+    function sendMessage() {
+      const userInput = inputBox.value.trim();
+      if (!userInput) return;
+
+      chatbox.innerHTML += `<div class="message user">${userInput}</div>`;
+      const reply = getBotReply(userInput.toLowerCase());
+      chatbox.innerHTML += `<div class="message bot">${reply}</div>`;
+      inputBox.value = '';
+      chatbox.scrollTop = chatbox.scrollHeight;
+
+      const messageData = {
+        question: userInput,
+        answer: reply,
+        school: selectedSchool || "Сонгогдоогүй",
+        timestamp: new Date().toISOString()
+      };
+      database.ref("chatMessages").push(messageData);
+    }
+
+    function getBotReply(input) {
+      if (!selectedSchool) {
+        return "Та өөрий харъяа, хэлтсийг сонгоно уу";
+      }
+
+      if (selectedSchool === "Нэгдүгээр хэлтэс") {
+        if (input.includes("төлбөр")) return "2019-2020, 2020-2021, 2021-2022 оны хичээлийн жилд элссэн оюутан: 1 кредит = 111.675₮, 2022-2023 оны хичээлийн жилд элссэн оюутан 1 кредит = 146.711₮, 2023-2024 оны хичээлийн жилд элссэн оюутан 1 кредит = 157.274₮";
+        if (input.includes("дансны дугаар")) return "ХХБ	800024747 Хүлээн авагч байгууллаггын нэр: Барилга Архитектурын Сургууль";
+        if (input.includes("түгшилт")) return "амьсгалаа аваарай";
+      }
+
+      return "Таны асуулттай холбоотой мэдээлэл олдсонгүй. Та өөрөөр асуугаарай.";
+    }
+    function botResponse(userText) {
+    let lowerText = userText.toLowerCase(); // Жижиг үсэг рүү хөрвүүлэх
+    let reply = "Уучлаарай, би таныг сайн ойлгосонгүй. Та асуултаа тодорхой бичнэ үү.";
+
+    // Хариултын сангаас түлхүүр үг байгаа эсэхийг шалгах
+    for (let key in qaPairs) {
+        if (lowerText.includes(key)) {
+            reply = qaPairs[key];
+            break;
+        }
+    }
+    addMessage(reply, "bot");
+  }
+  </script>
+</body>
+</html>
